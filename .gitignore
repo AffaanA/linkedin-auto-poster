@@ -1,0 +1,8 @@
+# Secrets - never commit these
+.env
+*token*.txt
+
+# Python junk
+__pycache__/
+*.pyc
+venv/
