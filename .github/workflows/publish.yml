@@ -49,3 +49,20 @@ jobs:
             git commit -m "Mark post as published"
             git push
           fi
+
+      # Runs last, so the post still goes out. If the token is close to expiring,
+      # this step fails the run and GitHub emails you about the failed workflow.
+      - name: Check token expiry
+        env:
+          TOKEN_EXPIRES: ${{ vars.TOKEN_EXPIRES }}
+        run: |
+          if [ -z "$TOKEN_EXPIRES" ]; then
+            echo "::warning::TOKEN_EXPIRES variable is not set - can't check token expiry."
+            exit 0
+          fi
+          days=$(( ( $(date -d "$TOKEN_EXPIRES" +%s) - $(date +%s) ) / 86400 ))
+          echo "LinkedIn token expires in $days days ($TOKEN_EXPIRES)"
+          if [ "$days" -le 10 ]; then
+            echo "::error::LinkedIn token expires in $days days. Generate a new token, then update the LINKEDIN_TOKEN secret and the TOKEN_EXPIRES variable."
+            exit 1
+          fi
